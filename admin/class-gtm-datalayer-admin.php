@@ -102,21 +102,23 @@ class GTM_DataLayer_Admin {
             'gtm_config_section'
         );
 
-        // Enhanced Ecommerce Section
-        add_settings_section(
-            'ecommerce_section',
-            __('Enhanced Ecommerce Settings', 'gtm-datalayer'),
-            array($this, 'ecommerce_section_callback'),
-            'gtm-datalayer'
-        );
+        // Enhanced Ecommerce Section (only if WooCommerce is active)
+        if (gtm_datalayer_is_woocommerce_active()) {
+            add_settings_section(
+                'ecommerce_section',
+                __('Enhanced Ecommerce Settings', 'gtm-datalayer'),
+                array($this, 'ecommerce_section_callback'),
+                'gtm-datalayer'
+            );
 
-        add_settings_field(
-            'enable_enhanced_ecommerce',
-            __('Enable Enhanced Ecommerce', 'gtm-datalayer'),
-            array($this, 'enable_enhanced_ecommerce_callback'),
-            'gtm-datalayer',
-            'ecommerce_section'
-        );
+            add_settings_field(
+                'enable_enhanced_ecommerce',
+                __('Enable Enhanced Ecommerce', 'gtm-datalayer'),
+                array($this, 'enable_enhanced_ecommerce_callback'),
+                'gtm-datalayer',
+                'ecommerce_section'
+            );
+        }
 
         // Events Section
         add_settings_section(
@@ -126,16 +128,23 @@ class GTM_DataLayer_Admin {
             'gtm-datalayer'
         );
 
+        // Define events based on WooCommerce availability
         $events = array(
             'page_view' => __('Page View', 'gtm-datalayer'),
-            'product_view' => __('Product View', 'gtm-datalayer'),
-            'add_to_cart' => __('Add to Cart', 'gtm-datalayer'),
-            'remove_from_cart' => __('Remove from Cart', 'gtm-datalayer'),
-            'begin_checkout' => __('Begin Checkout', 'gtm-datalayer'),
-            'purchase' => __('Purchase', 'gtm-datalayer'),
-            'product_impression' => __('Product Impression', 'gtm-datalayer'),
-            'product_click' => __('Product Click', 'gtm-datalayer'),
         );
+
+        // Add WooCommerce events only if WooCommerce is active
+        if (gtm_datalayer_is_woocommerce_active()) {
+            $events = array_merge($events, array(
+                'product_view' => __('Product View (WooCommerce)', 'gtm-datalayer'),
+                'add_to_cart' => __('Add to Cart (WooCommerce)', 'gtm-datalayer'),
+                'remove_from_cart' => __('Remove from Cart (WooCommerce)', 'gtm-datalayer'),
+                'begin_checkout' => __('Begin Checkout (WooCommerce)', 'gtm-datalayer'),
+                'purchase' => __('Purchase (WooCommerce)', 'gtm-datalayer'),
+                'product_impression' => __('Product Impression (WooCommerce)', 'gtm-datalayer'),
+                'product_click' => __('Product Click (WooCommerce)', 'gtm-datalayer'),
+            ));
+        }
 
         foreach ($events as $event_key => $event_label) {
             add_settings_field(
@@ -243,6 +252,14 @@ class GTM_DataLayer_Admin {
                 </div>
 
                 <div class="gtm-datalayer-sidebar">
+                    <?php if (!gtm_datalayer_is_woocommerce_active()): ?>
+                    <div class="gtm-datalayer-sidebar-box" style="border-left: 4px solid #00a0d2;">
+                        <h3><?php _e('WooCommerce Not Detected', 'gtm-datalayer'); ?></h3>
+                        <p><?php _e('The plugin is currently running in WordPress-only mode with basic page tracking.', 'gtm-datalayer'); ?></p>
+                        <p><?php _e('Install and activate WooCommerce to enable enhanced ecommerce tracking features.', 'gtm-datalayer'); ?></p>
+                    </div>
+                    <?php endif; ?>
+
                     <div class="gtm-datalayer-sidebar-box">
                         <h3><?php _e('Quick Setup Guide', 'gtm-datalayer'); ?></h3>
                         <ol>
@@ -261,13 +278,18 @@ class GTM_DataLayer_Admin {
                         <h3><?php _e('DataLayer Events', 'gtm-datalayer'); ?></h3>
                         <p><?php _e('This plugin automatically pushes the following events to the dataLayer:', 'gtm-datalayer'); ?></p>
                         <ul>
-                            <li><code>pageView</code></li>
-                            <li><code>view_item</code></li>
-                            <li><code>view_item_list</code></li>
-                            <li><code>add_to_cart</code></li>
-                            <li><code>begin_checkout</code></li>
-                            <li><code>purchase</code></li>
+                            <li><code>pageView</code> - <?php _e('All pages', 'gtm-datalayer'); ?></li>
+                            <?php if (gtm_datalayer_is_woocommerce_active()): ?>
+                            <li><code>view_item</code> - <?php _e('Product views', 'gtm-datalayer'); ?></li>
+                            <li><code>view_item_list</code> - <?php _e('Product listings', 'gtm-datalayer'); ?></li>
+                            <li><code>add_to_cart</code> - <?php _e('Cart additions', 'gtm-datalayer'); ?></li>
+                            <li><code>begin_checkout</code> - <?php _e('Checkout started', 'gtm-datalayer'); ?></li>
+                            <li><code>purchase</code> - <?php _e('Completed orders', 'gtm-datalayer'); ?></li>
+                            <?php endif; ?>
                         </ul>
+                        <?php if (!gtm_datalayer_is_woocommerce_active()): ?>
+                        <p><em><?php _e('Install WooCommerce to enable ecommerce events.', 'gtm-datalayer'); ?></em></p>
+                        <?php endif; ?>
                     </div>
 
                     <div class="gtm-datalayer-sidebar-box">

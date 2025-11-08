@@ -18,17 +18,14 @@ class GTM_DataLayer_WooCommerce {
     }
 
     /**
-     * Add base dataLayer with customer and cart info
+     * Add WooCommerce-specific data to dataLayer (cart info)
      */
-    public function add_base_datalayer() {
+    public function add_woocommerce_datalayer() {
         if (!GTM_DataLayer_Settings::is_gtm_enabled()) {
             return;
         }
 
         $data = array(
-            'event' => 'pageView',
-            'pageType' => $this->get_page_type(),
-            'user' => $this->get_user_data(),
             'cart' => $this->get_cart_data(),
         );
 
@@ -278,46 +275,6 @@ class GTM_DataLayer_WooCommerce {
             'total' => (float) WC()->cart->get_cart_contents_total(),
             'currency' => get_woocommerce_currency(),
         );
-    }
-
-    /**
-     * Get user data for data layer
-     */
-    private function get_user_data() {
-        $user_data = array(
-            'logged_in' => is_user_logged_in(),
-        );
-
-        if (is_user_logged_in() && GTM_DataLayer_Settings::get_option('track_user_id', false)) {
-            $current_user = wp_get_current_user();
-            $user_data['id'] = $current_user->ID;
-            $user_data['email_hash'] = hash('sha256', strtolower(trim($current_user->user_email)));
-        }
-
-        return $user_data;
-    }
-
-    /**
-     * Get current page type
-     */
-    private function get_page_type() {
-        if (is_product()) {
-            return 'product';
-        } elseif (is_shop() || is_product_category() || is_product_tag()) {
-            return 'category';
-        } elseif (is_cart()) {
-            return 'cart';
-        } elseif (is_checkout()) {
-            return 'checkout';
-        } elseif (is_order_received_page()) {
-            return 'purchase';
-        } elseif (is_account_page()) {
-            return 'account';
-        } elseif (is_front_page()) {
-            return 'home';
-        } else {
-            return 'other';
-        }
     }
 
     /**

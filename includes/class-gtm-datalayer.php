@@ -43,7 +43,12 @@ class GTM_DataLayer {
         require_once GTM_DATALAYER_PLUGIN_DIR . 'includes/class-gtm-datalayer-loader.php';
         require_once GTM_DATALAYER_PLUGIN_DIR . 'includes/class-gtm-datalayer-settings.php';
         require_once GTM_DATALAYER_PLUGIN_DIR . 'includes/class-gtm-datalayer-frontend.php';
-        require_once GTM_DATALAYER_PLUGIN_DIR . 'includes/class-gtm-datalayer-woocommerce.php';
+
+        // Only load WooCommerce integration if WooCommerce is active
+        if (gtm_datalayer_is_woocommerce_active()) {
+            require_once GTM_DATALAYER_PLUGIN_DIR . 'includes/class-gtm-datalayer-woocommerce.php';
+        }
+
         require_once GTM_DATALAYER_PLUGIN_DIR . 'admin/class-gtm-datalayer-admin.php';
 
         $this->loader = new GTM_DataLayer_Loader();
@@ -70,20 +75,24 @@ class GTM_DataLayer {
      */
     private function define_public_hooks() {
         $plugin_frontend = new GTM_DataLayer_Frontend($this->get_plugin_name(), $this->get_version());
-        $plugin_woocommerce = new GTM_DataLayer_WooCommerce($this->get_plugin_name(), $this->get_version());
 
-        // Frontend hooks
+        // Frontend hooks (always active)
         $this->loader->add_action('wp_head', $plugin_frontend, 'insert_gtm_head', 1);
         $this->loader->add_action('wp_footer', $plugin_frontend, 'insert_gtm_body', 1);
         $this->loader->add_action('wp_enqueue_scripts', $plugin_frontend, 'enqueue_scripts');
+        $this->loader->add_action('wp_footer', $plugin_frontend, 'add_base_datalayer', 5);
 
-        // WooCommerce hooks
-        $this->loader->add_action('wp_footer', $plugin_woocommerce, 'add_base_datalayer', 5);
-        $this->loader->add_action('woocommerce_after_single_product', $plugin_woocommerce, 'product_detail_view');
-        $this->loader->add_action('woocommerce_after_shop_loop_item', $plugin_woocommerce, 'product_impression');
-        $this->loader->add_action('woocommerce_after_add_to_cart_button', $plugin_woocommerce, 'add_to_cart_tracking');
-        $this->loader->add_action('woocommerce_before_checkout_form', $plugin_woocommerce, 'begin_checkout');
-        $this->loader->add_action('woocommerce_thankyou', $plugin_woocommerce, 'purchase_complete');
+        // WooCommerce hooks (only if WooCommerce is active)
+        if (gtm_datalayer_is_woocommerce_active()) {
+            $plugin_woocommerce = new GTM_DataLayer_WooCommerce($this->get_plugin_name(), $this->get_version());
+
+            $this->loader->add_action('wp_footer', $plugin_woocommerce, 'add_woocommerce_datalayer', 6);
+            $this->loader->add_action('woocommerce_after_single_product', $plugin_woocommerce, 'product_detail_view');
+            $this->loader->add_action('woocommerce_after_shop_loop_item', $plugin_woocommerce, 'product_impression');
+            $this->loader->add_action('woocommerce_after_add_to_cart_button', $plugin_woocommerce, 'add_to_cart_tracking');
+            $this->loader->add_action('woocommerce_before_checkout_form', $plugin_woocommerce, 'begin_checkout');
+            $this->loader->add_action('woocommerce_thankyou', $plugin_woocommerce, 'purchase_complete');
+        }
     }
 
     /**

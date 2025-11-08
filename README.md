@@ -1,48 +1,61 @@
-# GTM DataLayer for WooCommerce
+# GTM DataLayer for WordPress & WooCommerce
 
-A comprehensive WordPress plugin that seamlessly integrates Google Tag Manager (GTM) with WooCommerce, automatically creates and populates the data layer with ecommerce events, and enables easy Google Analytics 4 (GA4) configuration.
+A comprehensive WordPress plugin that seamlessly integrates Google Tag Manager (GTM), automatically creates and populates the data layer, and enables easy Google Analytics 4 (GA4) configuration. Works with **WordPress-only** sites and provides **enhanced ecommerce tracking** when WooCommerce is active.
 
 ## Features
 
 ### 🚀 Automatic GTM Installation
-- Automatically installs Google Tag Manager on your WordPress/WooCommerce site
+- Automatically installs Google Tag Manager on your WordPress site
 - Adds GTM container code to both `<head>` and `<body>` sections
 - No manual code editing required
+- Works with or without WooCommerce
 
 ### 📊 Complete Data Layer Implementation
 - Automatically creates and populates the `dataLayer` object
-- Enhanced ecommerce tracking for WooCommerce
-- Supports all major ecommerce events
+- Basic page tracking for all WordPress sites
+- Enhanced ecommerce tracking when WooCommerce is active
+- User information tracking (optional)
+- Site information and context
 
-### 🛍️ WooCommerce Events Tracked
+### 🌐 WordPress Tracking (Always Active)
 
-The plugin automatically tracks the following events:
+The plugin automatically tracks:
 
-1. **Page View** - Track all page views with context
-2. **Product View** (`view_item`) - When customers view product details
-3. **Product Impressions** (`view_item_list`) - Products shown in listings
-4. **Add to Cart** (`add_to_cart`) - Products added to cart
-5. **Remove from Cart** (`remove_from_cart`) - Products removed from cart
-6. **Begin Checkout** (`begin_checkout`) - Checkout process initiated
-7. **Purchase** (`purchase`) - Completed transactions
-8. **Product Click** (`select_item`) - Products clicked in listings
+1. **Page View** - All page views with context (home, post, page, archive, search, 404, etc.)
+2. **User Data** - Login status, user roles (optional: user ID and hashed email)
+3. **Site Information** - Site name, language
+
+### 🛍️ WooCommerce Events (When WooCommerce is Active)
+
+Additional ecommerce events tracked:
+
+1. **Product View** (`view_item`) - When customers view product details
+2. **Product Impressions** (`view_item_list`) - Products shown in listings
+3. **Add to Cart** (`add_to_cart`) - Products added to cart
+4. **Remove from Cart** (`remove_from_cart`) - Products removed from cart
+5. **Begin Checkout** (`begin_checkout`) - Checkout process initiated
+6. **Purchase** (`purchase`) - Completed transactions
+7. **Product Click** (`select_item`) - Products clicked in listings
+8. **Cart Data** - Real-time cart information
 
 ### 🎯 Google Analytics 4 Ready
 - Built for GA4 enhanced ecommerce
 - Easy configuration through admin interface
 - Supports GA4 Measurement ID setup
+- Works with WordPress-only or WooCommerce setups
 
 ### ⚙️ Advanced Features
 - User tracking (optional, with hashed email)
 - Debug mode for development
 - Granular event control
 - Privacy-focused (GDPR compliant)
+- Conditional WooCommerce integration
 
 ## Requirements
 
 - WordPress 5.8 or higher
-- WooCommerce 5.0 or higher
 - PHP 7.4 or higher
+- WooCommerce 5.0 or higher (optional, for ecommerce tracking)
 
 ## Installation
 
@@ -106,18 +119,76 @@ Then activate via WordPress admin.
 
 For detailed GTM setup instructions, see [GTM_CONFIGURATION.md](GTM_CONFIGURATION.md)
 
+## Plugin Modes
+
+The plugin operates in two modes automatically:
+
+### WordPress-Only Mode
+
+When WooCommerce is **not** installed or active:
+- ✅ GTM container installation
+- ✅ Basic page view tracking
+- ✅ User data tracking
+- ✅ Site information
+- ✅ Page type detection (home, post, page, archive, search, 404)
+- ❌ Ecommerce events disabled
+- ❌ Cart tracking disabled
+
+### WordPress + WooCommerce Mode
+
+When WooCommerce **is** installed and active:
+- ✅ All WordPress-only features
+- ✅ Enhanced ecommerce tracking
+- ✅ Product view events
+- ✅ Add to cart tracking
+- ✅ Checkout tracking
+- ✅ Purchase tracking
+- ✅ Cart data in dataLayer
+
+**The plugin automatically detects WooCommerce and enables the appropriate features.**
+
 ## Data Layer Structure
 
-### Page View Event
+### Page View Event (WordPress-Only Mode)
 
 ```javascript
 {
   event: 'pageView',
-  pageType: 'product', // home, category, cart, checkout, purchase, account, other
+  pageType: 'home', // home, post, page, archive, search, 404, other
   user: {
     logged_in: true,
     id: 123, // optional, if enabled
-    email_hash: 'sha256hash' // optional, if enabled
+    email_hash: 'sha256hash', // optional, if enabled
+    roles: ['subscriber'] // optional, if enabled
+  },
+  site: {
+    name: 'My WordPress Site',
+    language: 'en-US'
+  },
+  woocommerce: {
+    active: false
+  }
+}
+```
+
+### Page View Event (WooCommerce Mode)
+
+```javascript
+{
+  event: 'pageView',
+  pageType: 'product', // home, post, page, product, category, cart, checkout, purchase, account, other
+  user: {
+    logged_in: true,
+    id: 123, // optional, if enabled
+    email_hash: 'sha256hash', // optional, if enabled
+    roles: ['customer']
+  },
+  site: {
+    name: 'My WooCommerce Store',
+    language: 'en-US'
+  },
+  woocommerce: {
+    active: true
   },
   cart: {
     items_count: 2,
@@ -127,7 +198,9 @@ For detailed GTM setup instructions, see [GTM_CONFIGURATION.md](GTM_CONFIGURATIO
 }
 ```
 
-### Product View Event
+### Product View Event (WooCommerce Only)
+
+**Note:** The following ecommerce events are only available when WooCommerce is active.
 
 ```javascript
 {
@@ -147,7 +220,7 @@ For detailed GTM setup instructions, see [GTM_CONFIGURATION.md](GTM_CONFIGURATIO
 }
 ```
 
-### Add to Cart Event
+### Add to Cart Event (WooCommerce Only)
 
 ```javascript
 {
@@ -165,7 +238,7 @@ For detailed GTM setup instructions, see [GTM_CONFIGURATION.md](GTM_CONFIGURATIO
 }
 ```
 
-### Purchase Event
+### Purchase Event (WooCommerce Only)
 
 ```javascript
 {
@@ -319,12 +392,15 @@ For issues, questions, or contributions:
 
 ### 1.0.0
 - Initial release
-- GTM automatic installation
+- GTM automatic installation for all WordPress sites
 - Complete data layer implementation
-- WooCommerce event tracking
+- WordPress-only mode with basic page tracking
+- Enhanced WooCommerce event tracking (when WooCommerce is active)
 - GA4 support
-- Admin configuration interface
+- Admin configuration interface with conditional WooCommerce options
 - Debug mode
+- Automatic WooCommerce detection and feature activation
+- Privacy-focused user tracking
 
 ## License
 
@@ -332,7 +408,7 @@ This plugin is licensed under the GPL v2 or later.
 
 ## Credits
 
-Developed for seamless WooCommerce and Google Tag Manager integration.
+Developed for seamless Google Tag Manager integration with WordPress and WooCommerce.
 
 ---
 

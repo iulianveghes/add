@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: GTM DataLayer for WooCommerce
+ * Plugin Name: GTM DataLayer for WordPress & WooCommerce
  * Plugin URI: https://github.com/iulianveghes/wordpress-gtm-datalayer-addon
- * Description: Complete Google Tag Manager integration with WooCommerce data layer, automatic GTM installation, and Google Analytics configuration.
+ * Description: Complete Google Tag Manager integration for WordPress with automatic GTM installation, data layer, and Google Analytics configuration. Enhanced ecommerce tracking when WooCommerce is active.
  * Version: 1.0.0
  * Author: Your Name
  * Author URI: https://github.com/iulianveghes
@@ -30,25 +30,26 @@ define('GTM_DATALAYER_PLUGIN_BASENAME', plugin_basename(__FILE__));
 /**
  * Check if WooCommerce is active
  */
-function gtm_datalayer_check_woocommerce() {
-    if (!class_exists('WooCommerce')) {
-        add_action('admin_notices', 'gtm_datalayer_woocommerce_missing_notice');
-        deactivate_plugins(plugin_basename(__FILE__));
-        return false;
-    }
-    return true;
+function gtm_datalayer_is_woocommerce_active() {
+    return class_exists('WooCommerce');
 }
 
 /**
- * Admin notice for missing WooCommerce
+ * Admin notice for missing WooCommerce (informational only)
  */
-function gtm_datalayer_woocommerce_missing_notice() {
-    ?>
-    <div class="error">
-        <p><?php _e('GTM DataLayer for WooCommerce requires WooCommerce to be installed and active.', 'gtm-datalayer'); ?></p>
-    </div>
-    <?php
+function gtm_datalayer_woocommerce_info_notice() {
+    if (!gtm_datalayer_is_woocommerce_active()) {
+        $screen = get_current_screen();
+        if ($screen && $screen->id === 'toplevel_page_gtm-datalayer') {
+            ?>
+            <div class="notice notice-info">
+                <p><?php _e('WooCommerce is not active. The plugin is working in WordPress-only mode with basic tracking. Install and activate WooCommerce to enable enhanced ecommerce tracking.', 'gtm-datalayer'); ?></p>
+            </div>
+            <?php
+        }
+    }
 }
+add_action('admin_notices', 'gtm_datalayer_woocommerce_info_notice');
 
 /**
  * The code that runs during plugin activation.
@@ -78,10 +79,8 @@ require GTM_DATALAYER_PLUGIN_DIR . 'includes/class-gtm-datalayer.php';
  * Begins execution of the plugin.
  */
 function run_gtm_datalayer() {
-    if (gtm_datalayer_check_woocommerce()) {
-        $plugin = new GTM_DataLayer();
-        $plugin->run();
-    }
+    $plugin = new GTM_DataLayer();
+    $plugin->run();
 }
 
 add_action('plugins_loaded', 'run_gtm_datalayer');
