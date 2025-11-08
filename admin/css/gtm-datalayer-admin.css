@@ -1,0 +1,89 @@
+/**
+ * Admin styles for GTM DataLayer plugin
+ */
+
+.gtm-datalayer-admin-container {
+    display: flex;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.gtm-datalayer-main {
+    flex: 1;
+    background: #fff;
+    padding: 20px;
+    border: 1px solid #ccd0d4;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+}
+
+.gtm-datalayer-sidebar {
+    width: 300px;
+}
+
+.gtm-datalayer-sidebar-box {
+    background: #fff;
+    padding: 15px;
+    border: 1px solid #ccd0d4;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+    margin-bottom: 20px;
+}
+
+.gtm-datalayer-sidebar-box h3 {
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.gtm-datalayer-sidebar-box ol,
+.gtm-datalayer-sidebar-box ul {
+    margin: 10px 0;
+    padding-left: 20px;
+}
+
+.gtm-datalayer-sidebar-box li {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
+
+.gtm-datalayer-sidebar-box code {
+    background: #f0f0f1;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+.form-table th {
+    width: 200px;
+}
+
+.form-table td input[type="text"] {
+    width: 100%;
+    max-width: 400px;
+}
+
+.form-table td p.description {
+    font-style: italic;
+    color: #666;
+}
+
+/* Settings sections */
+h2.title {
+    border-bottom: 2px solid #2271b1;
+    padding-bottom: 10px;
+    margin-top: 30px;
+}
+
+/* Success/Error messages */
+.notice {
+    margin: 15px 0;
+}
+
+@media screen and (max-width: 782px) {
+    .gtm-datalayer-admin-container {
+        flex-direction: column;
+    }
+
+    .gtm-datalayer-sidebar {
+        width: 100%;
+    }
+}
