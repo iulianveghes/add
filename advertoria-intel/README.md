@@ -18,11 +18,18 @@ Requires **Python 3.9+** ([python.org/downloads](https://www.python.org/download
    - **macOS**: double-click `start.command` (or `./start.sh` in Terminal)
    - **Linux**: `./start.sh`
 
-   The first run creates a virtual environment (`.venv`) and installs the dependencies. The browser then opens **http://127.0.0.1:8765**.
+   The first run creates a virtual environment (`.venv`) and installs the dependencies. The browser then opens **http://127.0.0.1:8765** (or the next free port, shown in the window).
+   **The black window must stay open** while you use the app: 127.0.0.1 is your own computer, and closing the window stops the app.
 4. In the **Settings** panel, enter the Advertoria token (and optionally the Ahrefs API key) and press **Save**. They are saved to `.env`, only on your computer.
 5. Buttons: **Refresh catalog + prices** → **Query Ahrefs** (asks for confirmation with an estimate of the units) → **Regenerate report** → **Open dashboard** / XLSX / CSV.
 
 The app listens only on `127.0.0.1` (not reachable from the network) and refuses requests that come from other sites. Caches: prices 7 days, Ahrefs 30 days, so later runs query only what has changed.
+
+### "127.0.0.1 refused to connect"
+- The app isn't running: start `start.bat` / `start.command` again and leave the window open.
+- Check the address shown in the window (if port 8765 is busy, the app picks 8766, 8767…).
+- If the window shows `[ERROR]`, it says exactly what is missing (Python not installed / not in PATH, `pip install` with no internet).
+- macOS: if double-clicking `start.command` is blocked, right-click → Open, or run `./start.sh` in Terminal.
 
 ## Installation (command line)
 

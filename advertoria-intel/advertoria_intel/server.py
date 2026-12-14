@@ -318,9 +318,21 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(port=8765, open_browser=True):
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    httpd = None
+    for candidate in range(port, port + 20):  # port busy -> try the next ones
+        try:
+            httpd = ThreadingHTTPServer(("127.0.0.1", candidate), Handler)
+            port = candidate
+            break
+        except OSError:
+            continue
+    if httpd is None:
+        raise SystemExit(f"Nu am gasit niciun port liber intre {port} si {port + 19}.")
     url = f"http://127.0.0.1:{port}/"
-    print(f"Advertoria Intel rulează la {url}  (Ctrl+C pentru oprire)", flush=True)
+    banner = "=" * 64
+    print(f"\n{banner}\n  Advertoria Intel ruleaza la:  {url}\n"
+          f"  Lasa aceasta fereastra DESCHISA cat folosesti aplicatia.\n"
+          f"  Oprire: Ctrl+C sau inchide fereastra.\n{banner}\n", flush=True)
     if open_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
