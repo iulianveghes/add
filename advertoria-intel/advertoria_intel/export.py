@@ -139,8 +139,10 @@ def _legend_sheet(wb, meta):
         ("Scor Brand Mentions", "0-100: 30% DR, 25% reach, 10% KW top 3, 10% % trafic RO, "
                                 "15% eficiență cost BM, 10% referring domains. Relevant și pentru GEO "
                                 "(menționări pe site-uri cu autoritate, citate de motoarele AI)."),
-        ("Tier", "A ≥75, B ≥55, C ≥35, D <35. Alertele severe (trafic ~0, DR mare/trafic mic, "
-                 "spam) plafonează la C."),
+        ("Tier", "A: scor ≥75 și ≥5.000 vizite organice RO/lună; B: scor ≥55 și ≥1.000 vizite; C ≥35; "
+                 "D <35. Alertele severe (trafic ~0, DR mare/trafic mic, spam) plafonează la C."),
+        ("Trafic declarat", "Cifra publisherului (de obicei trafic total, nu doar organic). Alerta apare când "
+                            "depășește de peste 10× traficul organic Ahrefs: verificați cu publisherul."),
         ("Cost / 1.000 vizite", "Preț ÷ (trafic organic RO lunar / 1000). Indicator de eficiență, nu CPM real "
                                 "(un articol nu primește tot traficul site-ului)."),
         ("Categorii", "2-3 per publicație, din domeniu, titlu, descriere, categoriile Advertoria "

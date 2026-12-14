@@ -47,8 +47,18 @@ def flags_for(r):
 HARD_FLAGS = {"Trafic organic ~0", "DR mare / trafic mic (posibil link-farm/PBN)", "Spam score ridicat"}
 
 
-def tier(score, flags):
+# absolute reach floors (monthly organic visits from the target country): percentiles alone are too
+# generous in a catalog where most sites have ~0 organic traffic
+TIER_MIN_REACH = {"A": 5000, "B": 1000}
+
+
+def tier(score, flags, reach=None):
     t = "A" if score >= 75 else "B" if score >= 55 else "C" if score >= 35 else "D"
+    reach = reach or 0
+    if t == "A" and reach < TIER_MIN_REACH["A"]:
+        t = "B"
+    if t == "B" and reach < TIER_MIN_REACH["B"]:
+        t = "C"
     if HARD_FLAGS & set(flags) and t in ("A", "B"):
         t = "C"
     return t
@@ -90,7 +100,7 @@ def score_all(records):
             s = (0.35 * lr + 0.15 * share + 0.15 * dr(r.get("ahrefs_dr")) + 0.20 * en
                  + 0.05 * (1 if r.get("unmarked") else 0) + 0.05 * spd + 0.05 * pscore(r.get("publyo_score")))
             r["native_score"] = round(100 * s, 1)
-            r["native_tier"] = tier(r["native_score"], r["flags"])
+            r["native_tier"] = tier(r["native_score"], r["flags"], reach)
         else:
             r["native_score"], r["native_tier"] = None, None
 
@@ -99,7 +109,7 @@ def score_all(records):
             s = (0.30 * dr(r.get("ahrefs_dr")) + 0.25 * lr + 0.10 * kw3(r.get("ahrefs_keywords_top3"))
                  + 0.10 * share + 0.15 * eb + 0.10 * rd(r.get("ahrefs_refdomains")))
             r["bm_score"] = round(100 * s, 1)
-            r["bm_tier"] = tier(r["bm_score"], r["flags"])
+            r["bm_tier"] = tier(r["bm_score"], r["flags"], reach)
         else:
             r["bm_score"], r["bm_tier"] = None, None
     return records
