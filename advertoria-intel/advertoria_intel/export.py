@@ -181,5 +181,5 @@ def write_all(records, out_dir: Path, meta):
             w.writerow([_cell(r.get(k)) for k, *_ in COLUMNS])
 
     json_path = out_dir / "advertoria_publicatii.json"
-    json_path.write_text(json.dumps({"meta": meta, "publications": records}, ensure_ascii=False, indent=1))
+    json_path.write_text(json.dumps({"meta": meta, "publications": records}, ensure_ascii=False, indent=1), encoding="utf-8")
     return xlsx, csv_path, json_path

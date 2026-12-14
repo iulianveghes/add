@@ -7,7 +7,24 @@ Extracts **all publications** from Advertoria.ro (Publyo API v1). It checks each
 
 Every publication also gets **quality alerts**: organic traffic ~0, high DR with low traffic (possible PBN / link farm), traffic mostly from outside Romania, declared traffic ≫ real traffic, high spam score.
 
-## Installation
+## Running locally (web app on your computer)
+
+Requires **Python 3.9+** ([python.org/downloads](https://www.python.org/downloads/); on Windows, tick "Add python.exe to PATH" during install).
+
+1. Download the code: `git clone https://github.com/iulianveghes/add.git` and switch to the `claude/friendly-bell-9jl1iz` branch, or download the branch as a ZIP from GitHub.
+2. *(optional, to skip the first ~20-minute fetch)* unzip `advertoria-data.zip` into `advertoria-intel/data/`.
+3. Start it:
+   - **Windows**: double-click `start.bat`
+   - **macOS**: double-click `start.command` (or `./start.sh` in Terminal)
+   - **Linux**: `./start.sh`
+
+   The first run creates a virtual environment (`.venv`) and installs the dependencies. The browser then opens **http://127.0.0.1:8765**.
+4. In the **Settings** panel, enter the Advertoria token (and optionally the Ahrefs API key) and press **Save**. They are saved to `.env`, only on your computer.
+5. Buttons: **Refresh catalog + prices** → **Query Ahrefs** (asks for confirmation with an estimate of the units) → **Regenerate report** → **Open dashboard** / XLSX / CSV.
+
+The app listens only on `127.0.0.1` (not reachable from the network) and refuses requests that come from other sites. Caches: prices 7 days, Ahrefs 30 days, so later runs query only what has changed.
+
+## Installation (command line)
 
 ```bash
 cd advertoria-intel

@@ -54,7 +54,7 @@ def parse_row(row, target_country="RO"):
 class AhrefsCache:
     def __init__(self, path: Path):
         self.path = path
-        self.data = json.loads(path.read_text()) if path.exists() else {}
+        self.data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
     def fresh(self, domain):
         item = self.data.get(domain)
@@ -65,7 +65,7 @@ class AhrefsCache:
 
     def save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.data, ensure_ascii=False))
+        self.path.write_text(json.dumps(self.data, ensure_ascii=False), encoding="utf-8")
 
 
 def fetch_api(domains, api_key, cache: AhrefsCache, log=print):
@@ -94,7 +94,7 @@ def fetch_api(domains, api_key, cache: AhrefsCache, log=print):
 def import_rows(path: Path, cache: AhrefsCache, log=print):
     """Import batch-analysis rows from a JSON file: a list of rows, {"targets": [...]},
     or a list of such responses. Each row must contain `url`."""
-    data = json.loads(Path(path).read_text())
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
     rows = []
     for block in (data if isinstance(data, list) else [data]):
         if isinstance(block, dict) and "targets" in block:

@@ -106,21 +106,28 @@ class AdvertoriaClient:
                     out.append(row)
         return out
 
+    PRICE_TTL_DAYS = 7
+
     def enrich_prices(self, products, cache_path=None, with_extra=True):
         """Fetch per-type prices (+ homepage/Facebook extras) for every product.
         Progress is checkpointed to `cache_path` so an interrupted run resumes."""
         import json
         cache = {}
         if cache_path and cache_path.exists():
-            cache = json.loads(cache_path.read_text())
+            cache = json.loads(cache_path.read_text(encoding="utf-8"))
+
+        import time
 
         def job(pid):
             prices = self.prices(pid)
             extra = self.price_extra(pid) if with_extra else {}
-            return pid, {"prices": prices, "extra": extra}
+            return pid, {"prices": prices, "extra": extra, "_ts": time.time()}
 
-        todo = [r["p_id"] for r in products if r["p_id"] not in cache]
-        self.log(f"Preturi: {len(products) - len(todo)} din cache, {len(todo)} de descarcat")
+        max_age = self.PRICE_TTL_DAYS * 86400
+        todo = [r["p_id"] for r in products
+                if time.time() - (cache.get(r["p_id"]) or {}).get("_ts", 0) > max_age]
+        self.log(f"Preturi: {len(products) - len(todo)} din cache (<{self.PRICE_TTL_DAYS} zile), "
+                 f"{len(todo)} de descarcat")
         done = 0
         with ThreadPoolExecutor(self.workers) as ex:
             futs = [ex.submit(job, pid) for pid in todo]
@@ -132,10 +139,10 @@ class AdvertoriaClient:
                     self.log(f"  eroare pret: {e}")
                 done += 1
                 if cache_path and done % 100 == 0:
-                    cache_path.write_text(json.dumps(cache))
+                    cache_path.write_text(json.dumps(cache), encoding="utf-8")
                     self.log(f"  preturi: {done}/{len(todo)}")
         if cache_path:
-            cache_path.write_text(json.dumps(cache))
+            cache_path.write_text(json.dumps(cache), encoding="utf-8")
         for r in products:
             item = cache.get(r["p_id"]) or {}
             r["_prices"] = item.get("prices")

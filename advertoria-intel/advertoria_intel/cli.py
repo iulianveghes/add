@@ -4,6 +4,7 @@
   ahrefs    enrich with Ahrefs (API v3 if AHREFS_API_KEY is set; or --import FILE...)
   build     categorize + score + export XLSX / CSV / JSON / HTML dashboard
   all       fetch + ahrefs + build
+  serve     local web app (http://127.0.0.1:8765) with buttons, settings and live log
 """
 import argparse
 import glob
@@ -38,7 +39,7 @@ def cmd_fetch(s, args):
         if args.refresh_prices and cache.exists():
             cache.unlink()
         client.enrich_prices(rows, cache_path=cache)
-    (s.data_dir / "advertoria_raw.json").write_text(json.dumps(rows, ensure_ascii=False))
+    (s.data_dir / "advertoria_raw.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
     log(f"Salvat {len(rows)} publicatii in data/advertoria_raw.json")
 
 
@@ -46,7 +47,7 @@ def _domains(s):
     path = s.data_dir / "advertoria_raw.json"
     if not path.exists():
         return []
-    rows = json.loads(path.read_text())
+    rows = json.loads(path.read_text(encoding="utf-8"))
     return sorted({normalize_domain(r["url"]) for r in rows})
 
 
@@ -55,16 +56,19 @@ def cmd_ahrefs(s, args):
     files = [f for pattern in (args.import_files or []) for f in sorted(glob.glob(pattern))]
     for f in files:
         import_rows(Path(f), cache, log=log)
-    if not files:
+    todo = [d for d in _domains(s) if not cache.fresh(d)]
+    if not files and not todo:
+        log("Ahrefs: toate domeniile au date mai noi de 30 de zile, nimic de interogat")
+    elif not files:
         if not s.ahrefs_api_key:
-            sys.exit("AHREFS_API_KEY lipseste. Seteaza-l in .env sau foloseste --import <fisiere JSON>.")
+            raise SystemExit("AHREFS_API_KEY lipseste. Seteaza-l in .env sau foloseste --import <fisiere JSON>.")
         fetch_api(_domains(s), s.ahrefs_api_key, cache, log=log)
     missing = [d for d in _domains(s) if d not in cache.data]
     log(f"Ahrefs: {len(cache.data)} domenii in cache, {len(missing)} fara date")
 
 
 def cmd_build(s, args):
-    raw = json.loads((s.data_dir / "advertoria_raw.json").read_text())
+    raw = json.loads((s.data_dir / "advertoria_raw.json").read_text(encoding="utf-8"))
     cache = AhrefsCache(s.data_dir / "ahrefs_cache.json")
     records = []
     for row in raw:
@@ -103,7 +107,13 @@ def main(argv=None):
     al = sub.add_parser("all")
     al.add_argument("--sandbox", action="store_true")
     al.add_argument("--workers", type=int, default=8)
+    sv = sub.add_parser("serve")
+    sv.add_argument("--port", type=int, default=8765)
+    sv.add_argument("--no-browser", action="store_true")
     args = p.parse_args(argv)
+    if args.cmd == "serve":
+        from .server import serve
+        return serve(args.port, open_browser=not args.no_browser)
     s = get_settings(ROOT)
 
     if args.cmd == "fetch":
